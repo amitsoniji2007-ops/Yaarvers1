@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YaarVerse</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101018;color:#fff;font-family:Arial,sans-serif}
+.page{display:none;padding:18px 16px 92px}.page.active{display:block}
+.brand{font-size:30px;font-weight:bold;color:#bd8cff}
+.muted{color:#aaa;font-size:13px}
+.card{background:#20202c;padding:15px;border-radius:14px;margin:12px 0}
+input{width:100%;padding:13px;margin:7px 0;background:#292936;color:#fff;border:1px solid #484858;border-radius:10px;outline:none}
+button{cursor:pointer}.primary{padding:13px;border:0;border-radius:10px;background:#985fe5;color:#fff;font-weight:bold;margin-top:9px}
+.primary:disabled{opacity:.6;cursor:wait}.full{width:100%}
+.secondary{padding:9px 13px;background:#30303d;color:#fff;border:1px solid #555;border-radius:9px}
+.link{color:#c39bff;text-align:center;margin:16px;cursor:pointer}
+.row{display:flex;align-items:center;gap:11px}.space{justify-content:space-between}
+.avatar{width:48px;height:48px;border-radius:50%;background:#553a70;display:grid;place-items:center;font-size:27px;flex-shrink:0;border:2px solid #ffffff22}
+.avatar.big{width:82px;height:82px;font-size:47px}
+.avatar-choice{font-size:27px;min-width:54px;min-height:54px;border:2px solid #51465f;border-radius:14px;background:#292536;color:white;margin:5px}
+.avatar-choice.selected{border-color:#c99cff;background:#49345f}
+.color-choice{width:34px;height:34px;border-radius:50%;border:3px solid #ffffff55;margin:5px}
+.color-choice.selected{outline:2px solid #fff;outline-offset:2px}
+nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(27,25,39,.97);backdrop-filter:blur(14px);justify-content:space-around;align-items:center;padding:9px 8px calc(9px + env(safe-area-inset-bottom));border-top:1px solid #393347;z-index:5;box-shadow:0 -8px 24px #0005}
+nav button{border:0;background:transparent;color:#aaa;font-size:11px;font-weight:600;min-width:66px;padding:7px 10px;border-radius:14px;transition:.2s}nav button.active{background:#3a2b50;color:#d8b8ff}nav span{display:block;font-size:21px;line-height:1.2;margin-bottom:4px}
+.story{display:inline-flex;flex-direction:column;align-items:center;margin-right:13px;cursor:pointer;font-size:12px}
+.storyCircle{width:57px;height:57px;border-radius:50%;border:3px solid #b477ff;background:#39274c;display:grid;place-items:center;font-size:22px;margin-bottom:5px}
+#messages{height:48vh;overflow-y:auto;background:#191923;border-radius:12px;padding:10px;margin:12px 0}
+.bubble{max-width:82%;padding:10px 12px;border-radius:13px;background:#30303d;margin:9px 0;overflow-wrap:anywhere}
+.mine{margin-left:auto;background:#68419b}.tick{font-size:11px;color:#aaa;text-align:right;margin-top:5px}.blue{color:#58b7ff}
+#sendArea{display:flex;gap:7px}#sendArea input{margin:0}#sendArea button{width:75px}
+.error{color:#ff9292;white-space:pre-wrap}.footer{text-align:center;color:#777;font-size:11px;padding:18px 8px}
+</style>
+</head>
+<body>
+<section id="login" class="page active">
+ <div style="text-align:center;padding-top:45px"><div class="brand">YaarVerse</div><p class="muted">Your friends. Your universe.</p></div>
+ <div class="card" style="margin-top:30px"><h2>Welcome Back</h2>
+  <input id="loginEmail" type="email" placeholder="Email" autocomplete="email">
+  <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+  <button class="primary full" id="loginBtn">LOGIN</button>
+  <div class="link" onclick="showPage('signup')">नया अकाउंट बनाएँ · Sign Up</div><p id="loginError" class="error"></p>
+ </div>
+ <div class="footer">Powered by Amit DSG</div>
+</section>
+<section id="signup" class="page">
+ <div class="brand">YaarVerse</div><div class="card"><h2>Create Account</h2>
+  <input id="signupName" placeholder="अपना नाम" autocomplete="name">
+  <input id="signupUserId" placeholder="अपनी User ID (जैसे amit123)">
+  <input id="signupEmail" type="email" placeholder="Email" autocomplete="email">
+  <input id="signupPassword" type="password" placeholder="Password (कम से कम 6 अक्षर)" autocomplete="new-password">
+  <button class="primary full" id="signupBtn">CREATE ACCOUNT</button>
+  <div class="link" onclick="showPage('login')">पहले से अकाउंट है? Login</div><p id="signupError" class="error"></p>
+ </div><div class="footer">Powered by Amit DSG</div>
+</section>
+<section id="home" class="page">
+ <div class="row space"><div class="brand">YaarVerse</div><button class="secondary" onclick="showPage('profile')">Profile</button></div>
+ <div class="row space" style="margin-top:22px"><h3>Stories</h3><button class="secondary" id="addStoryBtn">＋ Add Story</button></div>
+ <div id="stories" style="overflow-x:auto;white-space:nowrap"></div>
+ <div class="card"><h3>Welcome to your Universe!</h3><p class="muted">अपने दोस्तों को खोजो और उनसे चैट करो।</p><button class="primary full" onclick="showPage('search')">Find Friends</button></div>
+ <h3>Recent Chats</h3><div id="recentChats" class="muted">अभी कोई चैट नहीं है।</div>
+ <div class="footer">Powered by Amit DSG</div>
+</section>
+<section id="search" class="page"><h2>Find Friends</h2><input id="searchId" placeholder="दोस्त की User ID"><button class="primary full" id="searchBtn">SEARCH</button><div id="searchResults"></div></section>
+<section id="chatList" class="page"><h2>Messages</h2><div id="friendList" class="muted">अभी कोई चैट नहीं है।</div></section>
+<section id="chat" class="page">
+ <div class="row"><button class="secondary" onclick="showPage('chatList')">←</button><div class="avatar">👤</div><div><b id="chatFriendName">Friend</b><div id="chatFriendStatus" class="muted">Offline</div></div></div>
+ <div id="messages"></div><div id="typingText" class="muted"></div>
+ <div id="sendArea"><input id="messageInput" placeholder="Message लिखो..."><button class="primary" id="sendBtn">Send</button></div>
+</section>
+<section id="profile" class="page"><h2>My Profile</h2><div class="card"><div id="myAvatar" class="avatar big">🙂</div><h2 id="profileName">User</h2><p id="profileId" class="muted"></p><p id="profileEmail" class="muted"></p><p id="profileBio" style="white-space:pre-wrap;overflow-wrap:anywhere">अपना Bio जोड़ें...</p><p class="muted">YaarVerse Member</p></div><div class="card">
+ <h3>My Avatar</h3><p class="muted">अपना Cartoon Avatar चुनो। यह तुम्हारे दोस्तों को भी दिखेगा।</p>
+ <div class="row" style="justify-content:center;margin:12px"><div id="avatarPreview" class="avatar big">🙂</div></div>
+ <p class="muted">Face चुनो</p><div id="avatarChoices" style="display:flex;flex-wrap:wrap;justify-content:center">
+ <button class="avatar-choice selected" data-avatar="🙂">🙂</button><button class="avatar-choice" data-avatar="😎">😎</button><button class="avatar-choice" data-avatar="🤓">🤓</button><button class="avatar-choice" data-avatar="😊">😊</button><button class="avatar-choice" data-avatar="🧑‍🦱">🧑‍🦱</button><button class="avatar-choice" data-avatar="👩‍🦱">👩‍🦱</button><button class="avatar-choice" data-avatar="🧑‍🦰">🧑‍🦰</button><button class="avatar-choice" data-avatar="👨‍🦰">👨‍🦰</button></div>
+ <p class="muted">Background चुनो</p><div id="avatarColors" style="display:flex;justify-content:center;flex-wrap:wrap">
+ <button class="color-choice selected" data-color="#553a70" style="background:#553a70"></button><button class="color-choice" data-color="#235b78" style="background:#235b78"></button><button class="color-choice" data-color="#8a4565" style="background:#8a4565"></button><button class="color-choice" data-color="#47704d" style="background:#47704d"></button><button class="color-choice" data-color="#9a682e" style="background:#9a682e"></button></div>
+ <button class="primary full" id="saveAvatarBtn">Save Avatar</button><p id="avatarMessage" class="muted"></p></div>
+<div class="card"><h3>Edit Bio</h3><textarea id="bioInput" maxlength="150" rows="3" placeholder="अपने बारे में कुछ लिखो... (150 अक्षर तक)" style="width:100%;padding:12px;background:#292936;color:#fff;border:1px solid #484858;border-radius:10px;resize:vertical;font:inherit"></textarea><div class="row space"><span id="bioCount" class="muted">0/150</span><button class="primary" id="saveBioBtn">Save Bio</button></div><p id="bioMessage" class="muted"></p></div><button class="primary full" id="logoutBtn">LOGOUT</button><div class="footer">Powered by Amit DSG</div></section>
+<section id="storyView" class="page"><button class="secondary" onclick="showPage('home')">← Back</button><div class="card" style="margin-top:30px"><h3 id="storyOwner"></h3><p id="storyContent" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><p class="muted">YaarVerse Story</p></div></section>
+<nav id="nav">
+ <button class="nav-item" data-page="home" onclick="showPage('home')"><span>⌂</span>Home</button><button class="nav-item" data-page="search" onclick="showPage('search')"><span>⌕</span>Search</button><button class="nav-item" data-page="chatList" onclick="showPage('chatList')"><span>▤</span>Chat</button><button class="nav-item" data-page="profile" onclick="showPage('profile')"><span>♙</span>Profile</button>
+</nav>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,deleteUser} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDoc,collection,addDoc,query,where,orderBy,onSnapshot,serverTimestamp,updateDoc,getDocs,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getDatabase,ref,set,onValue,onDisconnect,serverTimestamp as dbTime} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyDQ_o_uzw-l4zUrQoX5uPNdNOBwFKSku3M",
+ authDomain:"friend-circle-ab06a.firebaseapp.com",
+ databaseURL:"https://friend-circle-ab06a-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"friend-circle-ab06a",
+ storageBucket:"friend-circle-ab06a.firebasestorage.app",
+ messagingSenderId:"939079315765",
+ appId:"1:939079315765:web:e87f65c953e198ecfd1c7c",
+ measurementId:"G-CHDXG6PR6Z"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),rtdb=getDatabase(app);
+const $=id=>document.getElementById(id);
+let me=null,profile=null,friend=null,chatId=null;
+let stopMessages=null,stopTyping=null,stopStatus=null,stopRecent=null,stopStories=null,stopConnected=null;
+let typingTimer=null,presenceRef=null,signupInProgress=null;
+
+window.showPage=id=>{
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+};
+function clearChatListeners(){
+ if(stopMessages){stopMessages();stopMessages=null}
+ if(stopTyping){stopTyping();stopTyping=null}
+ if(stopStatus){stopStatus();stopStatus=null}
+ clearTimeout(typingTimer);
+}
+function clearMainListeners(){
+ if(stopRecent){stopRecent();stopRecent=null}
+ if(stopStories){stopStories();stopStories=null}
+ if(stopConnected){stopConnected();stopConnected=null}
+}
+function showError(id,e){$(id).textContent=(e?.code?e.code+" — ":"")+(e?.message||String(e));}
+let selectedAvatar="🙂",selectedAvatarColor="#553a70";
+function paintAvatar(el,emoji,color){if(!el)return;el.textContent=emoji||"🙂";el.style.background=color||"#553a70";}
+function applyAvatarChoices(){document.querySelectorAll("[data-avatar]").forEach(b=>b.classList.toggle("selected",b.dataset.avatar===selectedAvatar));document.querySelectorAll("[data-color]").forEach(b=>b.classList.toggle("selected",b.dataset.color===selectedAvatarColor));paintAvatar($("avatarPreview"),selectedAvatar,selectedAvatarColor);}
+function loadMyAvatar(){selectedAvatar=profile?.avatar||"🙂";selectedAvatarColor=profile?.avatarColor||"#553a70";paintAvatar($("myAvatar"),selectedAvatar,selectedAvatarColor);applyAvatarChoices();}
+
+$("signupBtn").onclick=async()=>{
+ if(signupInProgress)return;
+ $("signupError").textContent="";
+ const name=$("signupName").value.trim();
+ const userId=$("signupUserId").value.trim().toLowerCase();
+ const email=$("signupEmail").value.trim();
+ const password=$("signupPassword").value;
+ try{
+  if(!name||!userId||!email||!password)throw Error("सभी जानकारी भरो।");
+  if(!/^[a-z0-9_]{3,20}$/.test(userId))throw Error("User ID में 3-20 अक्षर, नंबर या underscore रखो।");
+  if(password.length<6)throw Error("Password कम से कम 6 अक्षर का होना चाहिए।");
+  $("signupBtn").disabled=true;
+  signupInProgress=(async()=>{
+   let credential=null;
+   try{
+    credential=await createUserWithEmailAndPassword(auth,email,password);
+    const duplicateQuery=query(collection(db,"userProfiles"),where("userId","==",userId));
+    const duplicate=await getDocs(duplicateQuery);
+    if(!duplicate.empty)throw Error("यह User ID पहले से मौजूद है।");
+    const uid=credential.user.uid;
+    await setDoc(doc(db,"users",uid),{name,email,userId,bio:"",createdAt:serverTimestamp()});
+    await setDoc(doc(db,"userProfiles",uid),{name,userId,bio:"",createdAt:serverTimestamp()});
+   }catch(e){
+    if(credential && auth.currentUser && auth.currentUser.uid===credential.user.uid){
+     try{await deleteUser(credential.user)}catch(cleanupError){console.error("Signup cleanup:",cleanupError)}
+    }
+    throw e;
+   }
+  })();
+  await signupInProgress;
+ }catch(e){showError("signupError",e)}
+ finally{signupInProgress=null;$("signupBtn").disabled=false}
+};
+
+$("loginBtn").onclick=async()=>{
+ try{$("loginError").textContent="";await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value)}
+ catch(e){showError("loginError",e)}
+};
+
+onAuthStateChanged(auth,async user=>{
+ clearChatListeners();clearMainListeners();
+ if(!user){me=null;profile=null;$("nav").style.display="none";showPage("login");return}
+ try{
+  if(signupInProgress)await signupInProgress;
+  if(!auth.currentUser||auth.currentUser.uid!==user.uid)return;
+  me=user;
+  const snap=await getDoc(doc(db,"users",user.uid));
+  if(!snap.exists())throw Error("यूज़र प्रोफाइल नहीं मिली। Signup दोबारा जाँचें।");
+  profile=snap.data();
+  $("profileName").textContent=profile.name||"User";
+  $("profileId").textContent="@"+(profile.userId||"");
+  $("profileEmail").textContent=profile.email||user.email||"";
+  $("profileBio").textContent=profile.bio||"अपना Bio जोड़ें...";
+  loadMyAvatar();
+  $("bioInput").value=profile.bio||"";
+  $("bioCount").textContent=($("bioInput").value.length)+"/150";
+  $("bioMessage").textContent="";
+  $("nav").style.display="flex";showPage("home");
+  startPresence();loadStories();loadRecentChats();
+ }catch(e){alert("Account Error: "+(e?.code?e.code+" — ":"")+e.message)}
+});
+
+function startPresence(){
+ const uid=me.uid;presenceRef=ref(rtdb,"status/"+uid);
+ const connected=ref(rtdb,".info/connected");
+ stopConnected=onValue(connected,async snap=>{
+  if(snap.val()!==true)return;
+  try{await onDisconnect(presenceRef).set({online:false,last_changed:dbTime()});await set(presenceRef,{online:true,last_changed:dbTime()})}
+  catch(e){console.log("Presence:",e.message)}
+ });
+}
+
+$("searchBtn").onclick=async()=>{
+ try{
+  $("searchResults").textContent="Searching...";
+  const userId=$("searchId").value.trim().toLowerCase();if(!userId)throw Error("User ID लिखो।");
+  const q=query(collection(db,"userProfiles"),where("userId","==",userId));
+  const snap=await getDocs(q);$("searchResults").innerHTML="";
+  if(snap.empty){$("searchResults").textContent="कोई दोस्त नहीं मिला।";return}
+  snap.forEach(d=>{
+   if(d.id===me.uid)return;
+   const p=d.data(),box=document.createElement("div"),head=document.createElement("div"),av=document.createElement("div"),title=document.createElement("b"),idText=document.createElement("p"),bioText=document.createElement("p"),btn=document.createElement("button");
+   box.className="card";head.className="row";av.className="avatar";paintAvatar(av,p.avatar,p.avatarColor);title.textContent=p.name||"Friend";head.append(av,title);idText.className="muted";idText.textContent="@"+(p.userId||"");
+   bioText.className="muted";bioText.textContent=p.bio||"";
+   btn.className="primary full";btn.textContent="Message";btn.onclick=()=>openChatWith(d.id,p);
+   box.append(head,idText,bioText,btn);$("searchResults").append(box);
+  });
+ }catch(e){showError("searchResults",e)}
+};
+
+async function openChatWith(uid,p){
+ try{
+  if(!me||!uid||uid===me.uid)throw Error("अपने ही अकाउंट से चैट नहीं कर सकते।");
+  friend={uid,...p};chatId=[me.uid,uid].sort().join("_");
+  const chatRef=doc(db,"chats",chatId);
+  // Existing chat read is allowed for members. A missing chat read is also
+  // allowed by the updated Firestore Rules supplied separately.
+  const snap=await getDoc(chatRef);
+  if(!snap.exists()){
+   await setDoc(chatRef,{members:[me.uid,uid].sort(),createdAt:serverTimestamp()});
+  }else if(!Array.isArray(snap.data().members)||!snap.data().members.includes(me.uid)||!snap.data().members.includes(uid)){
+   throw Error("इस Chat के members सही नहीं हैं।");
+  }
+  clearChatListeners();$("chatFriendName").textContent=p.name||"Friend";paintAvatar(document.querySelector("#chat .avatar"),p.avatar,p.avatarColor);$("messages").innerHTML="";$("typingText").textContent="";
+  showPage("chat");listenMessages();listenTyping();listenFriendStatus();
+ }catch(e){alert("Chat Error: "+(e?.code?e.code+" — ":"")+e.message)}
+}
+function listenMessages(){
+ const q=query(collection(db,"chats",chatId,"messages"),orderBy("createdAt","asc"));
+ stopMessages=onSnapshot(q,snap=>{
+  $("messages").innerHTML="";
+  snap.forEach(d=>{
+   const m=d.data(),mine=m.senderId===me.uid,box=document.createElement("div"),message=document.createElement("div");
+   box.className="bubble "+(mine?"mine":"");message.textContent=m.text||"";box.append(message);
+   if(mine){
+    const tick=document.createElement("div"),seen=Object.entries(m.seenBy||{}).some(([uid,value])=>uid!==me.uid&&value===true);
+    tick.className="tick"+(seen?" blue":"");tick.textContent=seen?"✓✓ Seen":"✓ Sent";box.append(tick);
+   }else if(m.seenBy?.[me.uid]!==true){updateDoc(d.ref,{["seenBy."+me.uid]:true}).catch(e=>console.log("Seen:",e.message))}
+   $("messages").append(box);
+  });
+  $("messages").scrollTop=$("messages").scrollHeight;
+ },e=>alert("Message read error: "+e.message));
+}
+async function sendMessage(){
+ try{
+  const text=$("messageInput").value.trim();if(!text||!chatId)return;
+  if(text.length>5000)throw Error("Message 5000 अक्षरों से छोटा रखो।");
+  $("messageInput").value="";
+  await addDoc(collection(db,"chats",chatId,"messages"),{senderId:me.uid,text,createdAt:serverTimestamp(),seenBy:{[me.uid]:true}});
+  await updateDoc(doc(db,"chats",chatId),{lastMessage:text,lastMessageAt:serverTimestamp()});
+  await setTyping(false);
+ }catch(e){alert("Message Error: "+(e?.code?e.code+" — ":"")+e.message)}
+}
+$("sendBtn").onclick=sendMessage;
+$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
+async function setTyping(value){
+ if(!chatId||!me)return;
+ try{await setDoc(doc(db,"chats",chatId,"typing",me.uid),{isTyping:value,updatedAt:serverTimestamp()})}
+ catch(e){console.log("Typing:",e.message)}
+}
+$("messageInput").addEventListener("input",()=>{setTyping(true);clearTimeout(typingTimer);typingTimer=setTimeout(()=>setTyping(false),1800)});
+function listenTyping(){
+ const typingRef=doc(db,"chats",chatId,"typing",friend.uid);
+ stopTyping=onSnapshot(typingRef,snap=>{$("typingText").textContent=snap.exists()&&snap.data().isTyping?(friend.name||"Friend")+" is typing...":""});
+}
+function listenFriendStatus(){
+ const statusRef=ref(rtdb,"status/"+friend.uid);
+ stopStatus=onValue(statusRef,snap=>{$("chatFriendStatus").textContent=snap.val()?.online?"🟢 Online":"Offline"});
+}
+$("addStoryBtn").onclick=async()=>{
+ const text=prompt("अपनी टेक्स्ट Story लिखो:");if(!text||!text.trim())return;
+ if(text.trim().length>500){alert("Story 500 अक्षरों से छोटी रखो।");return}
+ try{
+  await addDoc((collection)(db,"stories"),{ownerId:me.uid,mediaUrl:"text:"+text.trim(),createdAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+86400000)});
+  alert("Story पोस्ट हो गई!");
+ }catch(e){alert("Story Error: "+(e?.code?e.code+" — ":"")+e.message)}
+};
+function loadStories(){
+ const q=query(collection(db,"stories"),orderBy("createdAt","desc"));
+ stopStories=onSnapshot(q,async snap=>{
+  $("stories").innerHTML="";
+  for(const d of snap.docs){
+   const s=d.data(),expiry=s.expiresAt?.toMillis?.()??s.expiresAt;
+   if(expiry&&expiry<Date.now())continue;
+   let name="Friend";
+   try{
+    const p=await getDoc(doc(db,"userProfiles",s.ownerId));
+    if(p.exists())name=p.data().name||name;
+   }catch(e){console.log("Story profile:",e.message)}
+   const storyText=(s.mediaUrl||"").startsWith("text:")?s.mediaUrl.slice(5):"Story";
+   const item=document.createElement("div"),circle=document.createElement("div"),label=document.createElement("span");
+   item.className="story";circle.className="storyCircle";
+   circle.textContent="✦";
+   label.textContent=s.ownerId===me.uid?"Your Story":name;
+   item.append(circle,label);
+   item.onclick=()=>{
+    $("storyOwner").textContent=name;
+    $("storyContent").textContent=storyText;
+    showPage("storyView");
+   };
+   $("stories").append(item);
+  }
+ },e=>console.log("Stories:",e.message));
+}
+function loadRecentChats(){
+ const q=query(collection(db,"chats"),where("members","array-contains",me.uid));
+ stopRecent=onSnapshot(q,async snap=>{
+  $("recentChats").innerHTML="";
+  $("friendList").innerHTML="";
+  for(const d of snap.docs){
+   const data=d.data(),other=data.members?.find(uid=>uid!==me.uid);
+   if(!other)continue;
+   let pSnap;
+   try{pSnap=await getDoc(doc(db,"userProfiles",other))}
+   catch(e){console.log("Friend profile:",e.message);continue}
+   if(!pSnap.exists())continue;
+   const p=pSnap.data();
+   const makeItem=()=>{
+    const item=document.createElement("div"),av=document.createElement("div"),name=document.createElement("b");
+    item.className="card row";
+    av.className="avatar";
+    paintAvatar(av,p.avatar,p.avatarColor);
+    name.textContent=p.name||"Friend";
+    item.append(av,name);
+    item.onclick=()=>openChatWith(other,p);
+    return item;
+   };
+   $("recentChats").append(makeItem());
+   $("friendList").append(makeItem());
+  }
+  if(!snap.size){
+   $("recentChats").textContent="अभी कोई चैट नहीं है।";
+   $("friendList").textContent="अभी कोई चैट नहीं है।";
+  }
+ },e=>console.log("Chats:",e.message));
+}
+document.querySelectorAll("[data-avatar]").forEach(b=>b.onclick=()=>{
+ selectedAvatar=b.dataset.avatar;
+ applyAvatarChoices();
+});
+document.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{
+ selectedAvatarColor=b.dataset.color;
+ applyAvatarChoices();
+});
+$("saveAvatarBtn").onclick=async()=>{
+ try{
+  if(!me)throw Error("पहले Login करो।");
+  $("saveAvatarBtn").disabled=true;
+  $("avatarMessage").textContent="Saving...";
+  await updateDoc(doc(db,"users",me.uid),{avatar:selectedAvatar,avatarColor:selectedAvatarColor});
+  await updateDoc(doc(db,"userProfiles",me.uid),{avatar:selectedAvatar,avatarColor:selectedAvatarColor});
+  profile.avatar=selectedAvatar;
+  profile.avatarColor=selectedAvatarColor;
+  paintAvatar($("myAvatar"),selectedAvatar,selectedAvatarColor);
+  $("avatarMessage").textContent="Avatar सेव हो गया!";
+ }catch(e){
+  $("avatarMessage").textContent=(e?.code?e.code+" — ":"")+e.message;
+ }finally{
+  $("saveAvatarBtn").disabled=false;
+ }
+};
+$("bioInput").addEventListener("input",()=>{
+ $("bioCount").textContent=$("bioInput").value.length+"/150";
+});
+$("saveBioBtn").onclick=async()=>{
+ try{
+  const bio=$("bioInput").value.trim();
+  if(bio.length>150)throw Error("Bio 150 अक्षरों से छोटा रखो।");
+  $("saveBioBtn").disabled=true;
+  $("bioMessage").textContent="Saving...";
+  await updateDoc(doc(db,"users",me.uid),{bio});
+  await updateDoc(doc(db,"userProfiles",me.uid),{bio});
+  profile.bio=bio;
+  $("profileBio").textContent=bio||"अपना Bio जोड़ें...";
+  $("bioMessage").textContent="Bio सेव हो गया!";
+ }catch(e){
+  $("bioMessage").textContent=(e?.code?e.code+" — ":"")+e.message;
+ }finally{
+  $("saveBioBtn").disabled=false;
+ }
+};
+$("logoutBtn").onclick=async()=>{
+ try{
+  if(presenceRef)await set(presenceRef,{online:false,last_changed:dbTime()});
+  await signOut(auth);
+ }catch(e){alert(e.message)}
+};
+</script>
+</body>
+</html>
